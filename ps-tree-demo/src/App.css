@@ -1,0 +1,244 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+/* App-specific styles */
+.app-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Node status animations */
+@keyframes highlight-green {
+  0% { background-color: rgba(0, 255, 0, 0.1); }
+  50% { background-color: rgba(0, 255, 0, 0.3); }
+  100% { background-color: rgba(0, 255, 0, 0.1); }
+}
+
+@keyframes highlight-orange {
+  0% { background-color: rgba(255, 165, 0, 0.1); }
+  50% { background-color: rgba(255, 165, 0, 0.3); }
+  100% { background-color: rgba(255, 165, 0, 0.1); }
+}
+
+/* Node status styles */
+.new-node {
+  animation: highlight-green 2s ease-in-out infinite;
+  border-left: 3px solid #00cc00 !important;
+}
+
+.modified-node {
+  animation: highlight-orange 2s ease-in-out infinite;
+  border-left: 3px solid #ff9900 !important;
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal h2 {
+  margin-top: 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+.modal p {
+  margin-bottom: 1rem;
+  color: #555;
+}
+
+.modal textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.modal button {
+  padding: 0.75rem 1.5rem;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: background-color 0.2s;
+}
+
+.modal button:hover:not(:disabled) {
+  background-color: #2980b9;
+}
+
+.modal button:disabled {
+  background-color: #bdc3c7;
+  cursor: not-allowed;
+}
+
+/* Grid layout for main app view */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---- Tree styles ---- */
+ul.tree {
+  list-style: none;
+  padding-left: 20px; 
+  margin: 0;
+  font-family: sans-serif;
+  font-size: 14px;
+}
+
+ul.tree li {
+  margin: 5px 0;
+}
+
+.node {
+  display: flex; /* Use flexbox for alignment */
+  align-items: center; /* Align items vertically */
+  gap: 6px; /* Add gap between icon, type, and text */
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  position: relative;
+  margin-left: 10px; /* Indent nodes slightly */
+}
+
+.node:hover {
+  background-color: #f0f0f0;
+}
+
+.node.active {
+  border-color: #007bff; /* Blue border for active node */
+  background-color: #e7f3ff; /* Light blue background */
+  border-width: 2px; /* Make border thicker */
+  padding: 4px 9px; /* Adjust padding for thicker border */
+}
+
+/* Style for the icon itself */
+.node-icon {
+  flex-shrink: 0; /* Prevent icon from shrinking */
+  font-size: 1.1em; /* Slightly larger icon */
+  color: #555; /* Give icon a standard color */
+}
+
+.node .twisty {
+  display: inline-block;
+  width: 1em;
+  cursor: pointer;
+  margin-right: 5px;
+  font-size: 10px;
+  color: #666;
+}
+
+/* Node type specific colors (FR-005) */
+.node.ps { background-color: #ffebee; border-left: 3px solid #d32f2f; } /* Light Red */
+.node.q { background-color: #e3f2fd; border-left: 3px solid #1976d2; } /* Light Blue */
+.node.h { background-color: #e8f5e9; border-left: 3px solid #388e3c; } /* Light Green */
+.node.i { background-color: #fffde7; border-left: 3px solid #fbc02d; } /* Light Yellow */
+.node.a { background-color: #f3e5f5; border-left: 3px solid #7b1fa2; } /* Light Purple */
+.node.uh { background-color: #fbe9e7; border-left: 3px solid #d84315; } /* Light Deep Orange */
+
+/* Ensure active styles override type colors background but keep border */
+.node.active.ps { background-color: #e7f3ff; }
+.node.active.q { background-color: #e7f3ff; }
+.node.active.h { background-color: #e7f3ff; }
+.node.active.i { background-color: #e7f3ff; }
+.node.active.a { background-color: #e7f3ff; }
+.node.active.uh { background-color: #e7f3ff; }
+
+/* You might want to adjust the icon color based on type */
+/* Example: */
+.node.ps .node-icon { color: #d32f2f; }
+.node.q .node-icon { color: #1976d2; }
+.node.h .node-icon { color: #388e3c; }
+.node.i .node-icon { color: #fbc02d; }
+.node.a .node-icon { color: #7b1fa2; }
+.node.uh .node-icon { color: #d84315; }
+
+/* Priority Indicator styles (FR-008) */
+.priority-indicator {
+  margin-left: auto; /* Push to the far right */
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-shadow: 0 0 2px rgba(0,0,0,0.3);
+}
+
+.priority-indicator.p1 { background-color: #4caf50; } /* Green for High (P1) */
+.priority-indicator.p2 { background-color: #ffeb3b; } /* Yellow for Medium (P2) */
+.priority-indicator.p3 { background-color: #f44336; } /* Red for Low (P3) */
