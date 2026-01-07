@@ -1,0 +1,163 @@
+.quality-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  gap: 12px;
+}
+
+.toolbar-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-buttons {
+  flex: 1;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+  transition: all 0.15s ease;
+}
+
+.toolbar-btn:hover:not(:disabled) {
+  background: #f0f0f0;
+  border-color: #999;
+}
+
+.toolbar-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toolbar-btn.loading {
+  background: #e8f4fc;
+  border-color: #1976d2;
+}
+
+.btn-icon {
+  font-size: 14px;
+}
+
+.btn-label {
+  font-weight: 500;
+}
+
+/* Spinner animation */
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ccc;
+  border-top-color: #1976d2;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-left: 4px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Auto-check toggle */
+.auto-check-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.auto-check-toggle:hover {
+  background: #e8e8e8;
+}
+
+.auto-check-toggle input {
+  cursor: pointer;
+}
+
+/* Results button with badge */
+.results-btn {
+  position: relative;
+}
+
+.issue-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: #d32f2f;
+  color: white;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Clear button */
+.clear-btn {
+  padding: 6px 8px;
+  color: #666;
+}
+
+.clear-btn:hover:not(:disabled) {
+  color: #333;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .quality-toolbar {
+    background: #1e1e1e;
+    border-bottom-color: #333;
+  }
+
+  .toolbar-btn {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  .toolbar-btn:hover:not(:disabled) {
+    background: #3d3d3d;
+    border-color: #666;
+  }
+
+  .toolbar-btn.loading {
+    background: #1a3a52;
+    border-color: #4a9eda;
+  }
+
+  .auto-check-toggle {
+    color: #aaa;
+  }
+
+  .auto-check-toggle:hover {
+    background: #333;
+  }
+
+  .clear-btn {
+    color: #aaa;
+  }
+
+  .clear-btn:hover:not(:disabled) {
+    color: #e0e0e0;
+  }
+}

@@ -7,35 +7,35 @@ import './ChatStyles.css'; // Import CSS
 
 // Simple SVG Icon Components
 const MicIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" d="M0 0h24v24H0z"/><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" d="M0 0h24v24H0z" /><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" /></svg>
 );
 
 const ListeningIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" d="M0 0h24v24H0z"/><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/><path d="M19.1 11h-1.4c0 2.6-1.9 4.7-4.3 5.1V18h-2v-1.9c-2.4-.4-4.3-2.5-4.3-5.1H5.7c0 3.1 2.3 5.6 5.3 6v2h2v-2c3-.4 5.3-2.9 5.3-6z" opacity=".6"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="none" d="M0 0h24v24H0z" /><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" /><path d="M19.1 11h-1.4c0 2.6-1.9 4.7-4.3 5.1V18h-2v-1.9c-2.4-.4-4.3-2.5-4.3-5.1H5.7c0 3.1 2.3 5.6 5.3 6v2h2v-2c3-.4 5.3-2.9 5.3-6z" opacity=".6" /></svg>
 );
 
 // Helper function to clean markdown code blocks
 function stripCodeBlocks(text) {
   // Case 1: Text wrapped in ```json ... ``` blocks
   let cleaned = text.replace(/^```json\s*\n|\n```$/g, '');
-  
+
   // Case 2: Text wrapped in ``` ... ``` blocks
   cleaned = cleaned.replace(/^```\s*\n|\n```$/g, '');
-  
+
   // Case 3: JSON with a prefix like "```json" but no closing fence
   if (cleaned.startsWith('```json')) {
     cleaned = cleaned.substring(7).trim();
   }
-  
+
   // Case 4: JSON with a prefix like "```" but no closing fence
   if (cleaned.startsWith('```')) {
     cleaned = cleaned.substring(3).trim();
   }
-  
+
   return cleaned;
 }
 
-export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }) {
+export default function Chat({ tree, updateTree, setActiveNodeId, onHistoryChange, scheduleAutoCheck }) {
   const [history, setHistory] = useState([]);   // [{role:'assistant',content:'…'}, …]
   const [messages, setMessages] = useState([]);   // bubbles for UI
   const [pending, setPending] = useState(null); // current bot question JSON
@@ -62,7 +62,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
     const textToSend = (inputText || currentInput).trim();
     if (textToSend) {
       await onUserSend(textToSend); // Assuming onUserSend is defined or passed correctly
-      setCurrentInput(''); 
+      setCurrentInput('');
       resetTranscript(); // Clear transcript after sending via text too
     }
   }, [currentInput, onUserSend, resetTranscript]); // Make sure onUserSend is stable or included if needed
@@ -83,6 +83,13 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Notify parent when history changes (for quality analysis)
+  useEffect(() => {
+    if (onHistoryChange && history.length > 0) {
+      onHistoryChange(history);
+    }
+  }, [history, onHistoryChange]);
+
   // Added: Effect to update input field with transcript (FR-093)
   useEffect(() => {
     if (transcript) {
@@ -96,7 +103,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
     if (!listening && transcript) {
       const finalTranscript = transcript.trim();
       resetTranscript(); // Clear transcript state for next use
-      
+
       // Find the latest bot message with options
       const lastMessage = messages[messages.length - 1];
       const options = (lastMessage?.sender === 'bot' && Array.isArray(lastMessage.options) && lastMessage.options.length > 0) ? lastMessage.options : null;
@@ -106,11 +113,11 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
       if (options && !isMultiSelect && options.length <= 6) { // Only match for single-select, <= 6 options (FR-094)
         // Update Fuse.js options list
         fuse.setCollection(options.map(opt => ({ label: opt }))); // Assuming options are strings
-        
+
         // Perform fuzzy search
         const results = fuse.search(finalTranscript);
         console.log('Fuse results:', results);
-        
+
         // Check for a single, high-confidence match (FR-094)
         // Fuse.js score is 0 for perfect match, 1 for worst. Threshold 0.3 is quite permissive.
         // The PRD asks for Jaro-Winkler >= 0.85. This might need tuning or a different library.
@@ -131,7 +138,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
         setCurrentInput('');
       }
     }
-  // Dependencies: listening changes trigger this check. Include others needed inside.
+    // Dependencies: listening changes trigger this check. Include others needed inside.
   }, [listening, transcript, messages, fuse, onUserSend, handleSend, resetTranscript]);
 
   /* -------- handlers -------- */
@@ -147,7 +154,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
     }
     resetTranscript(); // Clear previous transcript
     setCurrentInput(''); // Clear text input
-    SpeechRecognition.startListening({ 
+    SpeechRecognition.startListening({
       continuous: false, // Stop automatically on pause/silence (adjust timeout via browser settings or API if possible)
       // language: 'en-US', // Optional: specify language
     });
@@ -202,47 +209,47 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
         const newRootNode = { ...currentTree, text: userReplyString, id: 1 }; // Use string
         currentTree = newRootNode;
         // Update the tree in the UI immediately
-        updateTree(currentTree, currentTree.id); 
+        updateTree(currentTree, currentTree.id);
         setActiveNodeId(currentTree.id); // Ensure root is active
-      } 
+      }
       // --- End First Message Handling --- 
-      
+
       // STEP 1: Update the tree structure (This will be skipped for the first message)
       let treeData = { tree: currentTree }; // Start with the potentially updated tree
-      if (!isFirstUserMessage) { 
-          // Pass the formatted string to prompt builders
-          const treeMessages = buildTreeMessages(currentTree, currentHistory, userReplyString);
-          const treeResponse = await chatCompletion(treeMessages, 'tree');
-          
+      if (!isFirstUserMessage) {
+        // Pass the formatted string to prompt builders
+        const treeMessages = buildTreeMessages(currentTree, currentHistory, userReplyString);
+        const treeResponse = await chatCompletion(treeMessages, 'tree');
+
+        try {
+          // Clean the response before parsing
+          const cleanedTreeContent = stripCodeBlocks(treeResponse.content);
+          console.log("Original tree response:", treeResponse.content);
+          console.log("Cleaned tree response:", cleanedTreeContent);
+
           try {
-            // Clean the response before parsing
-            const cleanedTreeContent = stripCodeBlocks(treeResponse.content);
-            console.log("Original tree response:", treeResponse.content);
-            console.log("Cleaned tree response:", cleanedTreeContent);
-            
-            try {
-              treeData = JSON.parse(cleanedTreeContent);
-            } catch (parseError) {
-              console.error("Tree JSON parse error:", parseError);
-              // If the first cleaning attempt failed, try more aggressive cleaning
-              const jsonMatch = cleanedTreeContent.match(/(\{[\s\S]*\})/);
-              if (jsonMatch) {
-                const extractedJson = jsonMatch[0];
-                console.log("Extracted tree JSON:", extractedJson);
-                treeData = JSON.parse(extractedJson);
-              } else {
-                throw parseError;
-              }
+            treeData = JSON.parse(cleanedTreeContent);
+          } catch (parseError) {
+            console.error("Tree JSON parse error:", parseError);
+            // If the first cleaning attempt failed, try more aggressive cleaning
+            const jsonMatch = cleanedTreeContent.match(/(\{[\s\S]*\})/);
+            if (jsonMatch) {
+              const extractedJson = jsonMatch[0];
+              console.log("Extracted tree JSON:", extractedJson);
+              treeData = JSON.parse(extractedJson);
+            } else {
+              throw parseError;
             }
-            
-            if (!treeData || typeof treeData !== 'object') {
-              throw new Error("Invalid tree JSON response from API");
-            }
-          } catch (e) {
-            console.error("Failed to parse tree response:", e, treeResponse.content);
-            // Use current tree as fallback if parsing fails
-            treeData = { tree: currentTree }; 
           }
+
+          if (!treeData || typeof treeData !== 'object') {
+            throw new Error("Invalid tree JSON response from API");
+          }
+        } catch (e) {
+          console.error("Failed to parse tree response:", e, treeResponse.content);
+          // Use current tree as fallback if parsing fails
+          treeData = { tree: currentTree };
+        }
       }
 
       // Update the tree state (potentially with focus)
@@ -253,46 +260,51 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
           if (node.focus) {
             return node.id;
           }
-          
+
           for (const child of node.children || []) {
             const focusId = findFocusNode(child);
             if (focusId) return focusId;
           }
-          
+
           return null;
         };
-        
+
         // Get focus ID, if any
         focusNodeId = findFocusNode(treeData.tree);
-        
+
         // Update the tree
         updateTree(treeData.tree, focusNodeId);
         // Keep track of the updated tree for the chat step
-        currentTree = treeData.tree; 
+        currentTree = treeData.tree;
+
+        // Schedule auto quality check if enabled
+        if (scheduleAutoCheck) {
+          scheduleAutoCheck();
+        }
       } else {
         console.warn("Received invalid tree format:", treeData);
         // If tree update failed, ensure currentTree reflects the tree before the failed update
         // This might already be correct due to the fallback in the catch block above
         // but double-checking can prevent issues.
-        currentTree = tree; 
+        currentTree = tree;
       }
 
       // STEP 2: Generate chat response based on the (potentially updated) tree
       // Pass the formatted string to prompt builders
       const chatMessages = buildChatMessages(currentTree, currentHistory, userReplyString);
       const chatResponse = await chatCompletion(chatMessages, 'chat');
-      
+
       let chatData;
       try {
         if (typeof chatResponse.content !== 'string') {
           throw new Error("Invalid chat response format from API");
         }
-        
+
         // Clean the response before parsing
         const cleanedChatContent = stripCodeBlocks(chatResponse.content);
         console.log("Original chat response:", chatResponse.content);
         console.log("Cleaned chat response:", cleanedChatContent);
-        
+
         try {
           chatData = JSON.parse(cleanedChatContent);
         } catch (parseError) {
@@ -307,7 +319,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
             throw parseError;
           }
         }
-        
+
         if (!chatData || typeof chatData !== 'object') {
           throw new Error("Invalid chat JSON response from API");
         }
@@ -321,25 +333,25 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
 
       const { assistant_message, options = [] } = chatData;
       const assistantMessage = assistant_message || "No message received";
-      
+
       // Add assistant message to chat history
       setHistory((h) => [...h, { role: 'assistant', content: assistantMessage }]);
-      
+
       // Add to chat UI
-      setMessages((m) => [...m, { 
-        sender: 'bot', 
-        text: assistantMessage, 
+      setMessages((m) => [...m, {
+        sender: 'bot',
+        text: assistantMessage,
         options: Array.isArray(options) ? options : [],
-        allow_multiple: chatData.allow_multiple === true 
+        allow_multiple: chatData.allow_multiple === true
       }]);
 
     } catch (error) {
       console.error("Error in chat completion:", error);
       setError(error.message);
-      setMessages((m) => [...m, { 
-        sender: 'bot', 
-        text: `Error: ${error.message}. Please try again or refresh the page.`, 
-        options: [] 
+      setMessages((m) => [...m, {
+        sender: 'bot',
+        text: `Error: ${error.message}. Please try again or refresh the page.`,
+        options: []
       }]);
     } finally {
       setPending(null);
@@ -372,7 +384,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
       {/* Chat Content Area */}
       <div className="chat-content">
         {error && <p className="error-message">Error: {error}</p>}
-        
+
         {messages.map((m, i) =>
           m.sender === 'bot' ? (
             <BotBubble key={i} {...m} onPick={onUserSend} />
@@ -387,7 +399,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
       <div className="chat-input-bar">
         {/* Fallback for unsupported browsers */}
         {!browserSupportsSpeechRecognition && (
-           <p className="mic-fallback">Voice input not supported by this browser.</p>
+          <p className="mic-fallback">Voice input not supported by this browser.</p>
         )}
 
         {/* Input field */}
@@ -427,7 +439,7 @@ export default function Chat({ activeNodeId, tree, updateTree, setActiveNodeId }
 /* ------------ UI components ---------- */
 function BotBubble({ text, options = [], onPick, allow_multiple = false }) {
   const [selectedOptions, setSelectedOptions] = useState({});
-  
+
   const handleCheckboxChange = (option) => {
     setSelectedOptions(prev => ({
       ...prev,
@@ -448,15 +460,15 @@ function BotBubble({ text, options = [], onPick, allow_multiple = false }) {
   return (
     <div className="bot">
       <p>{text}</p>
-      
+
       {hasOptions && allow_multiple && (
         <div className="choices multi-select">
           {options.map((option, index) => (
             <div key={`option-${index}`} className="checkbox-option">
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 id={`option-${index}-${text.substring(0, 10)}`}
-                name={option} 
+                name={option}
                 value={option}
                 checked={!!selectedOptions[option]}
                 onChange={() => handleCheckboxChange(option)}
@@ -464,8 +476,8 @@ function BotBubble({ text, options = [], onPick, allow_multiple = false }) {
               <label htmlFor={`option-${index}-${text.substring(0, 10)}`}>{option}</label>
             </div>
           ))}
-          <button 
-            className="confirm-button" 
+          <button
+            className="confirm-button"
             onClick={handleConfirm}
             disabled={Object.values(selectedOptions).every(v => !v)}
           >

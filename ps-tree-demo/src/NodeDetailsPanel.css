@@ -1,0 +1,72 @@
+/* NodeDetailsPanel.css */
+
+.node-details-panel {
+    padding: var(--space-md);
+    background-color: var(--background-primary); /* Match chat pane background */
+    border-top: 1px solid var(--border-color-light); /* Separator from chat */
+    display: flex;
+    flex-direction: column;
+    height: auto; /* Let it take space as needed, or set a fixed portion */
+    min-height: 150px; /* Minimum height to be useful */
+    overflow-y: auto; /* Allow scrolling if content exceeds height */
+  }
+  
+  .node-details-panel h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--border-color-light);
+  }
+  
+  .node-details-panel textarea {
+    width: 100%;
+    flex-grow: 1; /* Allow textarea to take available space */
+    padding: var(--space-sm);
+    font-family: var(--font-family-sans);
+    font-size: 0.9rem;
+    line-height: var(--line-height-base);
+    color: var(--text-primary);
+    background-color: var(--background-secondary); /* Slightly different background */
+    border: 1px solid var(--border-color-light);
+    border-radius: var(--border-radius-md);
+    resize: vertical; /* Allow vertical resizing */
+    min-height: 100px; /* Minimum height for textarea */
+    margin-bottom: var(--space-md);
+  }
+  
+  .node-details-panel textarea:focus {
+    background-color: var(--background-primary);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-secondary);
+  }
+  
+  .node-details-panel button {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    padding: var(--space-sm) var(--space-md);
+    border: none;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    font-weight: 500;
+    align-self: flex-start; /* Align button to the left */
+    transition: background-color 0.2s ease;
+  }
+  
+  .node-details-panel button:hover {
+    background-color: var(--accent-primary-dark);
+  }
+  
+  .node-details-panel button:disabled {
+    background-color: var(--border-color-medium);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+  }
+  
+  .node-details-panel p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+  }
+  
